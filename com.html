@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cenzc — Reels, Stories, Songs & Social Hub</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #05080f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow: hidden;
+    }
+
+    /* ==================== SNAKE LIGHTS & COLORFUL RINGS ==================== */
+    .snake-stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .snake-ring {
+      position: absolute;
+      border-radius: 50%;
+      padding: 4px;
+      background: conic-gradient(
+        from 0deg,
+        #fe2c55,
+        #25f4ee,
+        #ff8a00,
+        #ffe600,
+        #00f5a0,
+        #8a2be2,
+        #fe2c55
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      filter: drop-shadow(0 0 14px rgba(37, 244, 238, 0.4))
+              drop-shadow(0 0 22px rgba(254, 44, 85, 0.35));
+      animation: snakeSpin var(--speed, 7s) linear infinite, snakeDrift var(--drift, 12s) ease-in-out infinite alternate;
+    }
+
+    .ring-1 { width: 270px; height: 270px; top: -65px; left: -55px; --speed: 5.5s; --drift: 10s; }
+    .ring-2 { width: 350px; height: 350px; bottom: -95px; right: -75px; padding: 5px; --speed: 8s; --drift: 14s; animation-direction: reverse, alternate; }
+    .ring-3 { width: 195px; height: 195px; top: 16%; right: 10%; padding: 3px; opacity: 0.85; --speed: 4.5s; --drift: 9s; }
+    .ring-4 { width: 235px; height: 235px; bottom: 20%; left: 9%; padding: 3.5px; opacity: 0.8; --speed: 6.2s; --drift: 11s; animation-direction: normal, alternate-reverse; }
+
+    @keyframes snakeSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes snakeDrift {
+      0% { translate: 0px 0px; }
+      50% { translate: 24px -18px; }
+      100% { translate: -18px 22px; }
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    @keyframes discSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Mobile Device Frame */
+    .phone-frame {
+      width: 100%;
+      max-width: 414px;
+      height: 844px;
+      max-height: 100vh;
+      background-color: #090c14;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 36px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(37, 244, 238, 0.2), 0 24px 60px rgba(0, 0, 0, 0.85);
+      z-index: 2;
+    }
+
+    @media (max-width: 430px) {
+      .phone-frame {
+        border-radius: 0;
+        border: none;
+        height: 100vh;
+      }
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== CENZC LOGO MARK ==================== */
+    .cenzc-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .cenzc-emblem {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      padding: 2px;
+      background: conic-gradient(#fe2c55, #ff8a00, #ffe600, #00f5a0, #25f4ee, #8a2be2, #fe2c55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cenzc-emblem-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      background: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cenzc-wordmark {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      background: linear-gradient(90deg, #fe2c55, #ff8a00, #ffe600, #00f5a0, #25f4ee, #c084fc);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowFlow 4s linear infinite;
+    }
+
+    /* ==================== LOGIN SCREEN ==================== */
+    #login-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 22px;
+      position: relative;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(254, 44, 85, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(37, 244, 238, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(0, 245, 160, 0.2), transparent 50%),
+        rgba(9, 12, 20, 0.92);
+      animation: fadeIn 0.35s ease;
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .snake-logo-ring {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      padding: 3.5px;
+      background: conic-gradient(from 0deg, #fe2c55, #25f4ee, #ff8a00, #ffe600, #00f5a0, #8a2be2, #fe2c55);
+      animation: snakeSpin 3.6s linear infinite;
+      box-shadow: 0 0 24px rgba(37, 244, 238, 0.45);
+    }
+
+    .snake-logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-header p {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: rgba(17, 24, 39, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 8px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(254, 44, 85, 0.25), rgba(37, 244, 238, 0.25));
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .input-group { margin-bottom: 10px; }
+    .input-group label { display: block; font-size: 0.75rem; font-weight: 600; color: #cbd5e1; margin-bottom: 4px; }
+
+    .input-box {
+      display: flex;
+      align-items: center;
+      background-color: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 0 12px;
+    }
+
+    .input-box:focus-within {
+      border-color: #25f4ee;
+      box-shadow: 0 0 0 3px rgba(37, 244, 238, 0.16);
+    }
+
+    .country-prefix {
+      color: #00f5a0;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding-right: 9px;
+      margin-right: 9px;
+      border-right: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .input-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-size: 0.9rem;
+      padding: 10px 0;
+    }
+
+    .toggle-pwd {
+      background: none;
+      border: none;
+      color: #25f4ee;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .error-msg { color: #fb7185; font-size: 0.78rem; margin-bottom: 8px; display: none; text-align: center; }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #fe2c55, #ff8a00, #25f4ee, #00f5a0);
+      background-size: 200% auto;
+      color: #070a12;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+      animation: rainbowFlow 5s linear infinite;
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      margin: 14px 0;
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    .login-divider::before, .login-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    }
+
+    .login-divider span { padding: 0 10px; }
+
+    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      color: #f8fafc;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .social-btn:hover { border-color: #fe2c55; }
+
+    /* ==================== MAIN APP SCREEN ==================== */
+    #app-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(254, 44, 85, 0.12), transparent 40%),
+        radial-gradient(circle at 100% 10%, rgba(37, 244, 238, 0.12), transparent 40%),
+        #070a12;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .top-bar {
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(9, 13, 24, 0.94);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      background: #fe2c55;
+      border-radius: 50%;
+    }
+
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .tab-content::-webkit-scrollbar { display: none; }
+
+    /* Stories Tray */
+    .stories-tray {
+      display: flex;
+      gap: 13px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      scrollbar-width: none;
+    }
+
+    .stories-tray::-webkit-scrollbar { display: none; }
+
+    .story-item { display: flex; flex-direction: column; align-items: center; width: 68px; flex-shrink: 0; cursor: pointer; }
+
+    .story-ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(#fe2c55, #ff8a00, #ffe600, #00f5a0, #25f4ee, #8a2be2, #fe2c55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .story-ring.close-friends { background: linear-gradient(135deg, #00f5a0, #25f4ee); }
+    .story-ring.seen { background: #334155; }
+    .story-ring.own { background: linear-gradient(135deg, #fe2c55, #25f4ee); }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 2.5px solid #070a12;
+      object-fit: cover;
+      background: #1e293b;
+    }
+
+    .add-story-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 20px;
+      height: 20px;
+      background: linear-gradient(135deg, #25f4ee, #fe2c55);
+      color: #fff;
+      border-radius: 50%;
+      border: 2px solid #070a12;
+      font-size: 13px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-username {
+      font-size: 11px;
+      margin-top: 5px;
+      color: #e2e8f0;
+      max-width: 66px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Quick Composer */
+    .quick-composer {
+      margin: 12px 14px 4px;
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(254, 44, 85, 0.14), rgba(37, 244, 238, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .composer-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+
+    .composer-input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .composer-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .mini-chip-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .post-submit-btn {
+      background: linear-gradient(90deg, #fe2c55, #ff8a00);
+      border: none;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .attached-song-tag {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #25f4ee;
+      background: rgba(37, 244, 238, 0.12);
+      border: 1px solid rgba(37, 244, 238, 0.3);
+      padding: 5px 10px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Feed Posts */
+    .post {
+      margin: 12px 12px 14px;
+      border-radius: 18px;
+      background: rgba(15, 21, 36, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .post-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; }
+    .post-user-info { display: flex; align-items: center; gap: 10px; }
+    .post-avatar { width: 35px; height: 35px; border-radius: 50%; object-fit: cover; border: 2px solid #fe2c55; }
+    .post-username { font-size: 13.5px; font-weight: 700; }
+    .post-sub { font-size: 11px; color: #94a3b8; }
+
+    .post-song-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(90deg, rgba(37, 244, 238, 0.14), rgba(254, 44, 85, 0.16));
+      font-size: 12px;
+    }
+
+    .song-pill-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .badge-spotify { background: rgba(30, 215, 96, 0.2); color: #4ade80; border: 1px solid rgba(30, 215, 96, 0.4); }
+    .badge-youtube { background: rgba(254, 44, 85, 0.22); color: #fb7185; border: 1px solid rgba(254, 44, 85, 0.45); }
+
+    .play-song-btn {
+      background: linear-gradient(90deg, #25f4ee, #00f5a0);
+      color: #070a12;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .post-media { width: 100%; height: 300px; object-fit: cover; background: #111827; display: block; }
+    .post-actions { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px 6px; }
+    .action-left { display: flex; gap: 14px; align-items: center; }
+    .action-icon { cursor: pointer; font-size: 19px; user-select: none; }
+    .liked { color: #fe2c55; }
+    .post-details { padding: 0 12px 12px; font-size: 13px; line-height: 1.45; }
+    .likes-count { font-weight: 700; margin-bottom: 4px; }
+
+    .comment-box { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .comment-line { font-size: 12px; color: #cbd5e1; margin-bottom: 4px; }
+    .comment-form { display: flex; gap: 6px; margin-top: 6px; }
+    .comment-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 5px 11px;
+      color: #fff;
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    /* ==================== TIKTOK + INSTAGRAM REELS FEED ==================== */
+    .reels-container {
+      height: 100%;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      background: #000;
+      scrollbar-width: none;
+    }
+
+    .reels-container::-webkit-scrollbar { display: none; }
+
+    .reel-slide {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #050505;
+      overflow: hidden;
+    }
+
+    .reel-top-bar {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72), transparent);
+    }
+
+    .reel-source-tabs {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .reel-source-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding-bottom: 3px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .reel-source-btn.active {
+      color: #ffffff;
+      border-bottom-color: #25f4ee;
+    }
+
+    .reel-embed-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #090c14;
+    }
+
+    .reel-embed-stage iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .reel-bottom-overlay {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 14px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.85) 15%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .reel-meta-left {
+      max-width: 76%;
+      pointer-events: auto;
+    }
+
+    .reel-platform-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .chip-tiktok {
+      background: rgba(37, 244, 238, 0.16);
+      color: #25f4ee;
+      border: 1px solid rgba(37, 244, 238, 0.45);
+    }
+
+    .chip-instagram {
+      background: rgba(254, 44, 85, 0.2);
+      color: #ff7aa2;
+      border: 1px solid rgba(254, 44, 85, 0.45);
+    }
+
+    .reel-creator-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .follow-pill-btn {
+      background: #fe2c55;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reel-caption-text {
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: #f8fafc;
+      margin-bottom: 8px;
+    }
+
+    .reel-sound-ticker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .reel-right-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+    }
+
+    .reel-rail-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reel-rai
